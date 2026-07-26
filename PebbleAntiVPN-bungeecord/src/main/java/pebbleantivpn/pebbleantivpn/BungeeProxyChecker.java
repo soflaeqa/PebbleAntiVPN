@@ -55,7 +55,11 @@ public class BungeeProxyChecker {
         this.handler.writeData("details." + dataIP + ".country.code", countryCode);
         if (proxy) {
             this.bungeeAlert.execute(IP, name, country, countryCode, dtf.format(now));
-            this.webhook.discordAlert(IP, name, country, countryCode, dtf.format(now));
+            try {
+                this.webhook.discordAlert(IP, name, country, countryCode, dtf.format(now));
+            } catch (Throwable throwable) {
+                System.err.println("PebbleAntiVPN: discord webhook alert failed: " + throwable.getMessage());
+            }
         }
         return proxy;
     }

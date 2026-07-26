@@ -7,9 +7,9 @@ import org.slf4j.Logger;
 @Plugin(
         id = "pebbleantivpn",
         name = "PebbleAntiVPN",
-        version = "1.6",
+        version = "1.7",
         description = "Block any type of <Tor/Proxy/VPNs>",
-        authors = {"Binkie"}
+        authors = {"Binkie, mef404, ChatGPT-kun"}
 )
 public class PebbleAntiVPNVelocity {
 

@@ -94,8 +94,8 @@ public class SpigotProxyChecker {
                 }
                 try {
                     this.webhook.discordAlert(IP, name, country, countryCode, dtf.format(now));
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (Throwable throwable) {
+                    System.err.println("PebbleAntiVPN: discord webhook alert failed: " + throwable.getMessage());
                 }
             }
             return proxy;
