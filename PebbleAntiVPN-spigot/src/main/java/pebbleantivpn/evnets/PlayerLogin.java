@@ -29,6 +29,8 @@ public class PlayerLogin implements Listener {
     public void onPlayerLogin(AsyncPlayerPreLoginEvent e) throws IOException {
         if (!this.main.isPluginEnabled()) return;
 
+        if (e.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
+
         String IP = e.getAddress().getHostAddress();
         String dataIP = IP.replace(".", "_");
         String name = e.getName();
@@ -38,8 +40,8 @@ public class PlayerLogin implements Listener {
         String countryCode;
 
         if (this.proxyChecker.isProxy(IP, name)) {
-            country = this.handler.getData("details." + dataIP + ".country.name").toString();
-            countryCode = this.handler.getData("details." + dataIP + ".country.name").toString();
+            country = getDataString("details." + dataIP + ".country.name", "unknown");
+            countryCode = getDataString("details." + dataIP + ".country.code", "??");
 
             e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, this.handler.getConfig("block-message", true).toString().replace("%ip%", IP).replace("%player%", name).replace("%time%", dtf.format(now)).replace("%country%", country).replace("%countryCode%", countryCode));
         } else if ((boolean) this.handler.getConfig("blocked-countries.enabled", false)) {
@@ -64,5 +66,15 @@ public class PlayerLogin implements Listener {
                 this.handler.addConnection(IP);
             }
         }
+    }
+
+    private String getDataString(String path, String fallback) {
+        Object value = this.handler.getData(path);
+
+        if (value == null) {
+            return fallback;
+        }
+
+        return value.toString();
     }
 }

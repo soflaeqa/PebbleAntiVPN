@@ -20,6 +20,9 @@ public class SpigotHandler {
     private FileConfiguration webhook;
     private final PebbleAntiVPNSpigot main;
 
+    private final Object dataLock = new Object();
+    private final Object connectionLock = new Object();
+
     private final HashMap<String, Integer> IPConnections = new HashMap<>();
 
     public SpigotHandler(PebbleAntiVPNSpigot plugin) {
@@ -36,7 +39,9 @@ public class SpigotHandler {
 
     public void updateData() {
         File file = getDataFile();
-        this.data = YamlConfiguration.loadConfiguration(file);
+        synchronized (dataLock) {
+            this.data = YamlConfiguration.loadConfiguration(file);
+        }
     }
 
     public void updateWebhook() {
@@ -45,8 +50,10 @@ public class SpigotHandler {
     }
 
     public void writeData(String key, Object value) throws IOException {
-        this.data.set(key, value);
-        this.data.save(getDataFile());
+        synchronized (dataLock) {
+            this.data.set(key, value);
+            this.data.save(getDataFile());
+        }
     }
 
     public Object getConfig(String key, boolean translate) {
@@ -97,39 +104,59 @@ public class SpigotHandler {
     }
 
     public Object getData(String key) {
-        if (this.data.isSet(key))
-            return this.data.get(key);
-        return null;
+        synchronized (dataLock) {
+            if (this.data.isSet(key)) {
+                return this.data.get(key);
+            }
+            return null;
+        }
     }
 
     public boolean isSet(String key) {
-        return this.data.isSet(key);
+        synchronized (dataLock) {
+            return this.data.isSet(key);
+        }
     }
 
     public int getConnections(String IP) {
-        if (this.IPConnections.containsKey(IP))
-            return this.IPConnections.get(IP);
-        return 0;
+        synchronized (connectionLock) {
+            if (this.IPConnections.containsKey(IP)) {
+                return this.IPConnections.get(IP);
+            }
+
+            return 0;
+        }
     }
 
     public void addConnection(String IP) {
-        int i = 0;
-        if (this.IPConnections.containsKey(IP))
-            i = this.IPConnections.get(IP);
-        i++;
-        this.IPConnections.remove(IP);
-        this.IPConnections.put(IP, i);
+        synchronized (connectionLock) {
+            int i = 0;
+
+            if (this.IPConnections.containsKey(IP)) {
+                i = this.IPConnections.get(IP);
+            }
+
+            i++;
+            this.IPConnections.put(IP, i);
+        }
     }
 
     public void removeConnection(String IP) {
-        if (!this.IPConnections.containsKey(IP))
-            return;
-        int i = this.IPConnections.get(IP);
-        if (i <= 0)
-            return;
-        i--;
-        this.IPConnections.remove(IP);
-        this.IPConnections.put(IP, i);
+        synchronized (connectionLock) {
+            if (!this.IPConnections.containsKey(IP)) {
+                return;
+            }
+
+            int i = this.IPConnections.get(IP);
+
+            if (i <= 1) {
+                this.IPConnections.remove(IP);
+                return;
+            }
+
+            i--;
+            this.IPConnections.put(IP, i);
+        }
     }
 
 }

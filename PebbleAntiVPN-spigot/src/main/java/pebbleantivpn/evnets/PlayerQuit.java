@@ -6,6 +6,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import pebbleantivpn.data.SpigotHandler;
 import pebbleantivpn.pebbleantivpn.PebbleAntiVPNSpigot;
 
+import java.net.InetSocketAddress;
+
 public class PlayerQuit implements Listener {
 
     private final SpigotHandler handler;
@@ -16,10 +18,14 @@ public class PlayerQuit implements Listener {
 
     @EventHandler
     public void onDisconnect(PlayerQuitEvent e) {
-        if (e.getPlayer().getAddress() != null) {
-            String IP = e.getPlayer().getAddress().getHostName();
-            this.handler.removeConnection(IP);
+        InetSocketAddress address = e.getPlayer().getAddress();
+
+        if (address == null || address.getAddress() == null) {
+            return;
         }
+
+        String ip = address.getAddress().getHostAddress();
+        this.handler.removeConnection(ip);
     }
 
 }
